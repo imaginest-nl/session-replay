@@ -92,7 +92,7 @@ test('usage: monthly hours and cost per project (pro); free shows a locked tease
   const u = usageData([demo, other]);
   assert.deepEqual(u.months.map((m) => [m.month, m.minutes, m.cost]), [['2026-05', 30, 2], ['2026-06', 30, 1]]);
   assert.equal(u.projects[0].name, 'demo');
-  assert.match(renderUsage([demo, other], site(false)), /class="pro-note no-print"><a href="https:\/\/github\.com\/nrajesh\/session-replay#pro"/);
+  assert.match(renderUsage([demo, other], site(false)), /class="pro-note no-print"><a href="https:\/\/github\.com\/imaginest-nl\/session-replay#pro"/);
 });
 
 test('every inline script parses', () => {
@@ -220,14 +220,14 @@ test('every page has a footer with terms, privacy and contact; the legal page ex
 
 test('projects sharing a folder name are labelled owner/repo; unique names stay as they are', () => {
   const a: ProjectPage = { name: 'shop', slug: 'shop-aaaaaa', repoPath: '/w/a/shop', webUrl: 'https://github.com/acme/shop', sessions: [summary('a1', 'shop', '2026-05-01T10:00:00.000Z', { projectSlug: 'shop-aaaaaa' })], milestones: [] };
-  const b: ProjectPage = { name: 'shop', slug: 'shop-bbbbbb', repoPath: '/w/b/shop', webUrl: 'https://github.com/nrajesh/shop', sessions: [summary('b1', 'shop', '2026-05-02T10:00:00.000Z', { projectSlug: 'shop-bbbbbb' })], milestones: [] };
+  const b: ProjectPage = { name: 'shop', slug: 'shop-bbbbbb', repoPath: '/w/b/shop', webUrl: 'https://github.com/bolt/shop', sessions: [summary('b1', 'shop', '2026-05-02T10:00:00.000Z', { projectSlug: 'shop-bbbbbb' })], milestones: [] };
   const c: ProjectPage = { name: 'shop', slug: 'shop-cccccc', repoPath: '/w/c/shop', sessions: [], milestones: [] };
   const d = indexData([a, b, other], 'all');
-  assert.deepEqual(d.projects.map((p) => p.name), ['acme/shop', 'nrajesh/shop', 'other']);
-  assert.deepEqual(d.sessions.map((r) => r.project).sort(), ['acme/shop', 'nrajesh/shop', 'other']);
+  assert.deepEqual(d.projects.map((p) => p.name), ['acme/shop', 'bolt/shop', 'other']);
+  assert.deepEqual(d.sessions.map((r) => r.project).sort(), ['acme/shop', 'bolt/shop', 'other']);
   assert.equal(indexData([a, c], 'all').projects[1].name, 'c/shop');
   const html = renderOverallIndex([a, b], site(true));
-  assert.match(html, /<option value="nrajesh\/shop">/);
+  assert.match(html, /<option value="bolt\/shop">/);
 });
 
 

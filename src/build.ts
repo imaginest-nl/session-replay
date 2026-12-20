@@ -65,7 +65,7 @@ export interface MemoryNote { file: string; name: string; description: string; t
 
 const MEMORY_MAX_FILES = 40;
 const MEMORY_MAX_CHARS = 4000;
-const RENDER_VERSION = 98;
+const RENDER_VERSION = 102;
 
 
 export function slugify(name: string): string {
@@ -89,6 +89,7 @@ function readJson<T>(f: string): T | undefined {
 }
 
 
+
 /** Temp and app-scratch folders (e.g. /private/tmp, /var/folders, Claude scratch workspaces) are not projects. */
 /** One transcript to read: Claude Code here; Pro adds Codex and Copilot. */
 interface SourceFile {
@@ -99,6 +100,8 @@ interface SourceFile {
   subagentFiles: string[];
   stateKey?: string;
   extraFiles?: string[];
+  antigravity?: boolean;
+  /** Working folder on the other computer -> repository address (remote sources only). */
 }
 
 function isScratchDir(dir: string): boolean {

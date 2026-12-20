@@ -17,7 +17,7 @@ test('parseArgs reads command and options', () => {
 test('build command writes pages and prints a plain-English report', () => {
   const root = makeTree({ '-Users-me-GitHub-demo/11111111-1111-4111-8111-111111111111.jsonl': 'basic.fixture.jsonl' });
   const out = tempDir('sr-out-');
-  const r = spawnSync(process.execPath, [cli, 'build', '--out', out], { env: { ...process.env, SESSION_REPLAY_PROJECTS: root, SESSION_REPLAY_COPILOT_SESSIONS: join(tempDir(), 'no-copilot'), SESSION_REPLAY_CODEX_SESSIONS: join(tempDir(), 'no-codex') }, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [cli, 'build', '--out', out], { env: { ...process.env, SESSION_REPLAY_PROJECTS: root, SESSION_REPLAY_COPILOT_SESSIONS: join(tempDir(), 'no-copilot'), SESSION_REPLAY_GEMINI_SESSIONS: join(tempDir(), 'no-gemini'), SESSION_REPLAY_ANTIGRAVITY_SESSIONS: join(tempDir(), 'no-antigravity'), SESSION_REPLAY_CODEX_SESSIONS: join(tempDir(), 'no-codex') }, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /1 session processed/);
   assert.match(r.stdout, /demo\s+1/);
@@ -36,7 +36,7 @@ test('forget removes a session whose original file is gone, and refuses one that
   const id = '11111111-1111-4111-8111-111111111111';
   const root = makeTree({ [`-Users-me-GitHub-demo/${id}.jsonl`]: 'basic.fixture.jsonl' });
   const out = tempDir('sr-out-');
-  const env = { ...process.env, SESSION_REPLAY_PROJECTS: root, SESSION_REPLAY_CONFIG: join(tempDir(), 'none.json'), SESSION_REPLAY_COPILOT_SESSIONS: join(tempDir(), 'no-copilot'), SESSION_REPLAY_CODEX_SESSIONS: join(tempDir(), 'no-codex') };
+  const env = { ...process.env, SESSION_REPLAY_PROJECTS: root, SESSION_REPLAY_CONFIG: join(tempDir(), 'none.json'), SESSION_REPLAY_COPILOT_SESSIONS: join(tempDir(), 'no-copilot'), SESSION_REPLAY_GEMINI_SESSIONS: join(tempDir(), 'no-gemini'), SESSION_REPLAY_ANTIGRAVITY_SESSIONS: join(tempDir(), 'no-antigravity'), SESSION_REPLAY_CODEX_SESSIONS: join(tempDir(), 'no-codex') };
   assert.equal(spawnSync(process.execPath, [cli, 'build', '--out', out], { env, encoding: 'utf8' }).status, 0);
   const still = spawnSync(process.execPath, [cli, 'forget', id, '--out', out], { env, encoding: 'utf8' });
   assert.equal(still.status, 1);

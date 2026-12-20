@@ -315,7 +315,7 @@ const INDEX_JS = `
   function fd(iso){var d=new Date(iso);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();}
   function ft(iso){var d=new Date(iso);return pad(d.getHours())+':'+pad(d.getMinutes());}
   function dur(m){return m==null?'—':m<60?m+' min':Math.floor(m/60)+' h '+pad(m%60);}
-  var AGENT={codex:['openai','Codex'],copilot:['copilot','GitHub Copilot']};
+  var AGENT={codex:['openai','Codex'],copilot:['copilot','GitHub Copilot'],gemini:['gemini','Gemini']};
   function peekObj(r){var ag=r.kind==='cloud'?null:(AGENT[r.agent]||['claude','Claude Code']);
     var facts=[['Active',r.active?dur(r.active):''],['Decisions',r.decisions?String(r.decisions):''],['Commits',r.commits?r.commits+'  (+'+(r.added||0).toLocaleString('en')+' −'+(r.removed||0).toLocaleString('en')+')':''],['Tests',r.testsPct!=null?r.testsPct+'% passing':''],['Model',r.model||''],['Cost',r.cost!=null?'$'+r.cost.toFixed(2):''],['Branch',r.branch||''],['PRs',r.prs||'']].filter(function(x){return x[1];});
     return {h:r.title,s:(r.kind==='cloud'?'Cloud session · ':'')+r.project+' · '+fd(r.start)+' '+ft(r.start),a:ag?ag[0]:undefined,b:ag?ag[1]:undefined,r:facts,g:r.kind==='cloud'?'Opens the cloud session':'Click to open the replay'};}
@@ -338,7 +338,7 @@ const INDEX_JS = `
   cols.push(
     {key:'title',label:'Session',render:function(r){var h=st.hits&&st.hits[r.id];
       var sub=[];if(r.kind==='cloud')sub.push('<span class="chip cloud">cloud</span>');else if(D.pro)sub.push('<span class="chip local">local</span>');
-      if(r.kind!=='cloud')sub.push(r.agent==='codex'?'<span class="agent ag-openai"><i></i>Codex</span>':r.agent==='copilot'?'<span class="agent ag-copilot"><i></i>GitHub Copilot</span>':'<span class="agent ag-claude"><i></i>Claude Code</span>');
+      if(r.kind!=='cloud')sub.push(r.agent==='codex'?'<span class="agent ag-openai"><i></i>Codex</span>':r.agent==='copilot'?'<span class="agent ag-copilot"><i></i>GitHub Copilot</span>':r.agent==='gemini'?'<span class="agent ag-gemini"><i></i>Gemini</span>':'<span class="agent ag-claude"><i></i>Claude Code</span>');
       if(r.risk)sub.push('<span class="chip risk" title="Destructive commands the AI agent ran">'+r.risk+' risky</span>');
       if(r.gone)sub.push('<span class="chip plain" title="The original session file is gone. This copy stays in your archive.">Source removed</span>');
       if(r.decisions!=null)sub.push(r.decisions+' decision'+(r.decisions===1?'':'s'));else if(r.kind==='cloud')sub.push('<span class="chip plain">decisions N/A</span>');
@@ -348,7 +348,7 @@ const INDEX_JS = `
       if(r.prChecks&&r.prChecks.length){var last=r.prChecks[r.prChecks.length-1],dot=last.status==='success'||last.status==='completed'?'ok':last.status==='failure'||last.status==='error'?'bad':'warn';sub.push('<span class="dot '+dot+'" title="CI: '+e(last.status)+'"></span>'+last.status);
       }
       var ext=r.kind==='cloud'?' rel="noreferrer"':'';
-      var ag=r.kind==='cloud'?'':' ag-'+(r.agent==='codex'?'openai':r.agent==='copilot'?'copilot':'claude');
+      var ag=r.kind==='cloud'?'':' ag-'+(r.agent==='codex'?'openai':r.agent==='copilot'?'copilot':r.agent==='gemini'?'gemini':'claude');
       return '<a class="row-title" href="'+e(r.href)+'"'+ext+peek(r)+'><span class="kdot '+r.kind+ag+'" aria-hidden="true"></span>'+e(r.short||r.title)+'</a>'+(sub.length?'<div class="sub">'+sub.join(' · ')+'</div>':'')+(h&&h.snippet?'<div class="sub">'+hl(h.snippet,h.terms)+'</div>':'');}},
     {key:'active',label:'Active',num:true,render:function(r){return e(dur(r.active));}},
     {key:'commits',label:'Commits',num:true,render:function(r){return r.commits+(r.added||r.removed?' <span class="plus">+'+r.added.toLocaleString('en')+'</span> <span class="minus">−'+r.removed.toLocaleString('en')+'</span>':'');}},
@@ -574,7 +574,7 @@ function families(projects: ProjectPage[]): AgentFamily[] {
     out.add(sessionFamily(s.agent));
     for (const m of s.models ?? []) if (modelFamily(m.model) === 'local') out.add('local');
   }
-  return (['claude', 'openai', 'copilot', 'local'] as AgentFamily[]).filter((f) => out.has(f));
+  return (['claude', 'openai', 'copilot', 'gemini', 'local'] as AgentFamily[]).filter((f) => out.has(f));
 }
 
 export function renderOverallIndex(projects: ProjectPage[], site: SiteInfo): string {

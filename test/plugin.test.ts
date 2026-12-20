@@ -36,7 +36,7 @@ test('plugin CLI writes its default pages in the user data directory', () => {
   const projects = join(home, 'projects');
   mkdirSync(projects);
   const result = spawnSync(fileURLToPath(new URL('../bin/session-replay', import.meta.url)), ['build'], {
-    env: { ...process.env, HOME: home, XDG_DATA_HOME: data, SESSION_REPLAY_PROJECTS: projects, SESSION_REPLAY_COPILOT_SESSIONS: join(home, 'no-copilot') },
+    env: { ...process.env, HOME: home, XDG_DATA_HOME: data, SESSION_REPLAY_PROJECTS: projects, SESSION_REPLAY_COPILOT_SESSIONS: join(home, 'no-copilot'), SESSION_REPLAY_GEMINI_SESSIONS: join(home, 'no-gemini'), SESSION_REPLAY_ANTIGRAVITY_SESSIONS: join(home, 'no-antigravity') },
     encoding: 'utf8',
   });
 

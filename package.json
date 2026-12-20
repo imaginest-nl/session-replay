@@ -1,6 +1,6 @@
 {
   "name": "session-replay",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Private, searchable replays of your Claude Code sessions. Runs on your Mac; nothing leaves it.",
   "keywords": [
@@ -11,15 +11,15 @@
     "local-first",
     "privacy"
   ],
-  "author": "nrajesh",
+  "author": "Imaginest",
   "license": "MIT",
-  "homepage": "https://github.com/nrajesh/session-replay#readme",
+  "homepage": "https://github.com/imaginest-nl/session-replay#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nrajesh/session-replay.git"
+    "url": "git+https://github.com/imaginest-nl/session-replay.git"
   },
   "bugs": {
-    "url": "https://github.com/nrajesh/session-replay/issues"
+    "url": "https://github.com/imaginest-nl/session-replay/issues"
   },
   "type": "module",
   "engines": {

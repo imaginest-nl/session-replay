@@ -18,7 +18,7 @@ Private, searchable replays of your Claude Code sessions. Find the prompt, decis
 In Claude Code, run:
 
 ```
-/plugin marketplace add nrajesh/session-replay
+/plugin marketplace add imaginest-nl/session-replay
 /plugin install session-replay@session-replay
 ```
 
@@ -81,7 +81,7 @@ On a phone:
 
 ## Pro
 
-Pro is coming soon, with a one-time price and an early-access discount. Want it? Comment on [Pro early access](https://github.com/nrajesh/session-replay/discussions/1) and you will hear first.
+Pro is coming soon, with a one-time price and an early-access discount. Want it? Comment on [Pro early access](https://github.com/imaginest-nl/session-replay/discussions/1) and you will hear first.
 
 ## Settings
 
@@ -119,7 +119,7 @@ Ask “where are my session replays?” to see where the pages are and how many 
 
 ## Feedback
 
-Found a bug or have an idea? Open an [issue](https://github.com/nrajesh/session-replay/issues) or start a [discussion](https://github.com/nrajesh/session-replay/discussions).
+Found a bug or have an idea? Open an [issue](https://github.com/imaginest-nl/session-replay/issues) or start a [discussion](https://github.com/imaginest-nl/session-replay/discussions).
 
 ## Licence
 

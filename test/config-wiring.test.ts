@@ -32,7 +32,7 @@ test('cli reads the projects folder and output folder from the settings file', (
   const out = tempDir();
   const cfg = join(tempDir(), 'config.json');
   writeFileSync(cfg, JSON.stringify({ projectsDir: root, outDir: out }));
-  const env = { ...process.env, SESSION_REPLAY_CONFIG: cfg, SESSION_REPLAY_COPILOT_SESSIONS: join(tempDir(), 'no-copilot'), SESSION_REPLAY_CODEX_SESSIONS: join(tempDir(), 'no-codex') };
+  const env = { ...process.env, SESSION_REPLAY_CONFIG: cfg, SESSION_REPLAY_COPILOT_SESSIONS: join(tempDir(), 'no-copilot'), SESSION_REPLAY_GEMINI_SESSIONS: join(tempDir(), 'no-gemini'), SESSION_REPLAY_ANTIGRAVITY_SESSIONS: join(tempDir(), 'no-antigravity'), SESSION_REPLAY_CODEX_SESSIONS: join(tempDir(), 'no-codex') };
   delete (env as any).SESSION_REPLAY_PROJECTS; delete (env as any).SESSION_REPLAY_OUT;
   const r = spawnSync(process.execPath, [cli, 'build'], { env, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
@@ -47,7 +47,7 @@ test('cli reads the projects folder and output folder from the settings file', (
 test('a missing projects folder gets a helpful message', () => {
   const cfg = join(tempDir(), 'config.json');
   writeFileSync(cfg, JSON.stringify({ projectsDir: '/nowhere/projects', outDir: tempDir() }));
-  const env = { ...process.env, SESSION_REPLAY_CONFIG: cfg, SESSION_REPLAY_COPILOT_SESSIONS: join(tempDir(), 'no-copilot'), SESSION_REPLAY_CODEX_SESSIONS: join(tempDir(), 'no-codex') };
+  const env = { ...process.env, SESSION_REPLAY_CONFIG: cfg, SESSION_REPLAY_COPILOT_SESSIONS: join(tempDir(), 'no-copilot'), SESSION_REPLAY_GEMINI_SESSIONS: join(tempDir(), 'no-gemini'), SESSION_REPLAY_ANTIGRAVITY_SESSIONS: join(tempDir(), 'no-antigravity'), SESSION_REPLAY_CODEX_SESSIONS: join(tempDir(), 'no-codex') };
   delete (env as any).SESSION_REPLAY_PROJECTS; delete (env as any).SESSION_REPLAY_OUT;
   const r = spawnSync(process.execPath, [cli, 'build'], { env, encoding: 'utf8' });
   assert.notEqual(r.status, 0);

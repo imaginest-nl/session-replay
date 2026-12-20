@@ -22,7 +22,7 @@ export function modelColors(names: string[]): string[] {
     return k === 0 ? `var(--ag-${f})` : `color-mix(in srgb,var(--ag-${f}) ${k === 1 ? 62 : 38}%,var(--surface))`;
   });
 }
-const SOURCE_LABEL: Record<AgentFamily, string> = { claude: 'Claude', openai: 'Codex', copilot: 'Copilot', local: 'local' };
+const SOURCE_LABEL: Record<AgentFamily, string> = { claude: 'Claude', openai: 'Codex', copilot: 'Copilot', gemini: 'Gemini', local: 'local' };
 
 /** A thin stacked bar: top 3 models and the rest. */
 export function modelBar(models: ModelUse[] | undefined): string {

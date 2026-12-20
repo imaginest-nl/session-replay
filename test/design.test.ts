@@ -27,13 +27,13 @@ for (const [name, t] of [['light', LIGHT], ['dark', DARK]] as const) {
       ['you on you-bg', solid('you'), over(c('you-bg'), surf)], ['agent on agent-bg', solid('agent'), over(c('agent-bg'), surf)],
       ['ok on ok-bg', solid('ok'), over(c('ok-bg'), surf)], ['bad on bad-bg', solid('bad'), over(c('bad-bg'), surf)],
       ['primary button', solid('on-accent'), solid('accent')], ['PR card ink', solid('pr-ink'), mix(solid('pr'), surf, 0.12)],
-      ...['claude', 'openai', 'copilot', 'local'].map((f) => [`${f} pill text`, solid(`ag-${f}-ink`), mix(solid(`ag-${f}`), surf, 0.12)] as [string, RGB, RGB]),
+      ...['claude', 'openai', 'copilot', 'gemini', 'local'].map((f) => [`${f} pill text`, solid(`ag-${f}-ink`), mix(solid(`ag-${f}`), surf, 0.12)] as [string, RGB, RGB]),
     ];
     for (const [label, fg, bg] of pairs) assert.ok(ratio(fg, bg) >= 4.5, `${name}: ${label} is ${ratio(fg, bg).toFixed(2)}:1, needs 4.5:1`);
   });
 
   test(`${name} theme: chart marks, agent colours and input borders meet 3:1`, () => {
-    const marks = ['ag-claude', 'ag-openai', 'ag-copilot', 'ag-local', 'v1', 'v2', 'v3', 'v4', 'v5', 'local', 'cloud', 'control'];
+    const marks = ['ag-claude', 'ag-openai', 'ag-copilot', 'ag-gemini', 'ag-local', 'v1', 'v2', 'v3', 'v4', 'v5', 'local', 'cloud', 'control'];
     for (const k of marks) assert.ok(ratio(solid(k), surf) >= 3, `${name}: --${k} is ${ratio(solid(k), surf).toFixed(2)}:1 against the surface, needs 3:1`);
   });
 }

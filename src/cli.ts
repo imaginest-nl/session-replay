@@ -1,6 +1,6 @@
 // session-replay command line. Run `node src/cli.ts help` for usage.
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { openSync, statSync, truncateSync, existsSync, readFileSync, mkdirSync, realpathSync } from 'node:fs';
@@ -38,7 +38,7 @@ export function parseArgs(argv: string[]): Parsed {
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (!a.startsWith('--')) {
-      if (cmd !== 'config' && cmd !== 'forget') throw new Error(`Unexpected argument: ${a}`);
+      if (cmd !== 'config' && cmd !== 'forget' && cmd !== 'sources') throw new Error(`Unexpected argument: ${a}`);
       positional.push(a);
       continue;
     }
@@ -210,7 +210,7 @@ export async function main(argv: string[]): Promise<number> {
       const c = cfg();
       const { warnings, path, ...shown } = c;
       console.log(`Settings file: ${path}${existsSync(path) ? '' : ' (not created yet; defaults shown)'}\n`);
-      for (const [k, v] of Object.entries(shown)) console.log(`  ${k.padEnd(18)} ${Array.isArray(v) ? v.join(', ') || '(none)' : v}`);
+      for (const [k, v] of Object.entries(shown)) console.log(`  ${k.padEnd(18)} ${Array.isArray(v) ? v.map((x) => (typeof x === 'object' ? JSON.stringify(x) : x)).join(', ') || '(none)' : v}`);
       for (const w of warnings) console.log(`\n  ! ${w}`);
       console.log('\nChange one with: session-replay config set <name> <value>');
       return 0;

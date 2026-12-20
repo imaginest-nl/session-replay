@@ -25,7 +25,7 @@ export function agentStack(families: AgentFamily[]): string {
 
 /** The colour key: every agent family with its dot and name. */
 export function agentLegend(): string {
-  return `<span class="agent-key" aria-label="Agent colours">${(['claude', 'openai', 'copilot', 'local'] as AgentFamily[]).map((f) => agentChip(f)).join('')}</span>`;
+  return `<span class="agent-key" aria-label="Agent colours">${(['claude', 'openai', 'copilot', 'gemini', 'local'] as AgentFamily[]).map((f) => agentChip(f)).join('')}</span>`;
 }
 
 /** Owner, licence and links come from package.json, so renaming the GitHub repo is a one-file change. */

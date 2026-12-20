@@ -237,7 +237,7 @@ const SESSION_JS = `
 })();`;
 
 export function renderSession(s: SessionModel, ctx: SessionCtx): string {
-  const sourceName = s.agent === 'codex' ? 'Codex' : s.agent === 'copilot' ? 'GitHub Copilot' : 'Claude Code';
+  const sourceName = s.agent === 'codex' ? 'Codex' : s.agent === 'copilot' ? 'GitHub Copilot' : s.agent === 'gemini' ? 'Gemini' : 'Claude Code';
   const files = new Set(s.commits.flatMap((c) => c.files));
   const added = s.commits.reduce((a, c) => a + c.added, 0);
   const removed = s.commits.reduce((a, c) => a + c.removed, 0);
@@ -277,6 +277,7 @@ export function renderSession(s: SessionModel, ctx: SessionCtx): string {
     : '<p class="empty">No commits or decisions recorded.</p>';
 
   const where = s.agent === 'codex' ? 'Codex'
+    : s.agent === 'gemini' ? (s.entrypoint ?? 'Gemini')
     : s.agent === 'copilot' ? (s.entrypoint?.includes('vscode') ? 'VS Code' : 'Copilot')
       : s.entrypoint ? (s.entrypoint.includes('vscode') ? 'VS Code' : s.entrypoint.includes('desktop') ? 'Claude desktop' : s.entrypoint === 'cli' ? 'Terminal' : s.entrypoint) : '';
   const meta = [where, s.branch ? `branch ${s.branch}` : '', `${fmtDateTime(s.start)}–${fmtTime(s.end)}`, `${fmtMinutes(active)} active`, s.subagentCount ? `${s.subagentCount} subagents` : '', `session ${s.sourceSessionId ?? s.id.slice(0, 8)}`]

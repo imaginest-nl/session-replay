@@ -4,16 +4,16 @@ import type { ModelUse, SessionModel, UsageEvent } from './types.ts';
 /** List prices in dollars per million tokens [input, output]; only their ratios matter (see estimateCosts). */
 const PRICES: [RegExp, [number, number]][] = [[/opus/i, [15, 75]], [/sonnet/i, [3, 15]], [/haiku/i, [1, 5]]];
 
-export const shortModel = (m: string) => m.replace(/^(?:codex|copilot)\//i, '').replace(/^claude-/, '').replace(/-\d{8}$/, '');
-export const modelSource = (m: string) => /^codex\//i.test(m) ? 'Codex' : /^copilot\//i.test(m) ? 'Copilot' : '';
+export const shortModel = (m: string) => m.replace(/^(?:codex|copilot|gemini)\//i, '').replace(/^claude-/, '').replace(/-\d{8}$/, '');
+export const modelSource = (m: string) => /^codex\//i.test(m) ? 'Codex' : /^copilot\//i.test(m) ? 'Copilot' : /^gemini\//i.test(m) ? 'Gemini' : '';
 export const isLocalModel = (m: string) => !isClaude(m) && !modelSource(m);
 /** Claude model names used for list-price estimates. Other providers are left unpriced unless supported. */
 export const isClaude = (m: string) => /^claude/i.test(m);
-/** Which agent family a model belongs to; drives the shared colour code (Claude orange, ChatGPT blue, Copilot green, local yellow). */
-export type AgentFamily = 'claude' | 'openai' | 'copilot' | 'local';
-export const modelFamily = (m: string): AgentFamily => /^copilot\//i.test(m) ? 'copilot' : /^codex\//i.test(m) ? 'openai' : isClaude(m) ? 'claude' : 'local';
-export const sessionFamily = (agent: string | undefined): AgentFamily => agent === 'codex' ? 'openai' : agent === 'copilot' ? 'copilot' : 'claude';
-export const FAMILY_LABEL: Record<AgentFamily, string> = { claude: 'Claude', openai: 'ChatGPT', copilot: 'Copilot', local: 'Local model' };
+/** Which agent family a model belongs to; drives the shared colour code (Claude orange, ChatGPT blue, Copilot green, Gemini violet, local yellow). */
+export type AgentFamily = 'claude' | 'openai' | 'copilot' | 'gemini' | 'local';
+export const modelFamily = (m: string): AgentFamily => /^copilot\//i.test(m) ? 'copilot' : /^codex\//i.test(m) ? 'openai' : /^gemini\//i.test(m) ? 'gemini' : isClaude(m) ? 'claude' : 'local';
+export const sessionFamily = (agent: string | undefined): AgentFamily => agent === 'codex' ? 'openai' : agent === 'copilot' ? 'copilot' : agent === 'gemini' ? 'gemini' : 'claude';
+export const FAMILY_LABEL: Record<AgentFamily, string> = { claude: 'Claude', openai: 'ChatGPT', copilot: 'Copilot', gemini: 'Gemini', local: 'Local model' };
 export const totalIn = (u: ModelUse) => u.input + u.cacheRead + u.cacheWrite;
 export const totalTokens = (u: ModelUse) => totalIn(u) + u.output;
 

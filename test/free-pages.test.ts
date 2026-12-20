@@ -12,8 +12,8 @@ const s = { ...emptySession('/x/a.jsonl'), id: 'a', title: 'Fix login', start: '
 const demo: ProjectPage = { name: 'demo', slug: 'demo', sessions: [s], milestones: [] };
 
 test('Pro link points to the public README', () => {
-  assert.equal(PRO_URL, 'https://github.com/nrajesh/session-replay#pro');
-  assert.match(proNote('Charts you can click are in Pro.'), /^<p class="pro-note[^"]*"><span>Charts you can click are in Pro\.<\/span> <a href="https:\/\/github\.com\/nrajesh\/session-replay#pro"/);
+  assert.equal(PRO_URL, 'https://github.com/imaginest-nl/session-replay#pro');
+  assert.match(proNote('Charts you can click are in Pro.'), /^<p class="pro-note[^"]*"><span>Charts you can click are in Pro\.<\/span> <a href="https:\/\/github\.com\/imaginest-nl\/session-replay#pro"/);
 });
 
 test('free pages never tell people to switch Pro on with a command', () => {

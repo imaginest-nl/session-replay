@@ -1,13 +1,13 @@
 {
   "name": "session-replay",
   "displayName": "Session Replay",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Private, searchable replays of your Claude Code sessions. Runs on your Mac; nothing leaves it.",
   "author": {
-    "name": "nrajesh"
+    "name": "Imaginest"
   },
-  "homepage": "https://github.com/nrajesh/session-replay#readme",
-  "repository": "https://github.com/nrajesh/session-replay",
+  "homepage": "https://github.com/imaginest-nl/session-replay#readme",
+  "repository": "https://github.com/imaginest-nl/session-replay",
   "license": "MIT",
   "keywords": [
     "sessions",
@@ -16,7 +16,7 @@
     "privacy"
   ],
   "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://github.com/nrajesh/session-replay#readme",
-  "supportUrl": "https://github.com/nrajesh/session-replay/issues",
-  "privacyPolicyUrl": "https://github.com/nrajesh/session-replay#what-it-reads-writes-and-runs"
+  "documentationUrl": "https://github.com/imaginest-nl/session-replay#readme",
+  "supportUrl": "https://github.com/imaginest-nl/session-replay/issues",
+  "privacyPolicyUrl": "https://github.com/imaginest-nl/session-replay#what-it-reads-writes-and-runs"
 }

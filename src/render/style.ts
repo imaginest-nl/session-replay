@@ -5,8 +5,8 @@ import { RIGHTEOUS_WOFF2 } from './fonts/righteous.ts';
 // Agent colours: Claude orange, ChatGPT/Codex blue, Copilot green, local models yellow. `-ink` is the readable text shade.
 // Checked with the dataviz palette validator: light passes every check; dark sits in the colour-blind "legal with labels" band,
 // which holds because an agent colour always appears next to its name (pill text, legend, tooltip).
-const AG_DARK = `--ag-claude:#F08A50;--ag-claude-ink:#F7B088;--ag-openai:#76ADFF;--ag-openai-ink:#A9CBFF;--ag-copilot:#4FCB86;--ag-copilot-ink:#86DFAA;--ag-local:#F3D45E;--ag-local-ink:#F7E08F;`;
-const AG_LIGHT = `--ag-claude:#C2410C;--ag-claude-ink:#9A3412;--ag-openai:#2563EB;--ag-openai-ink:#1D4ED8;--ag-copilot:#15803D;--ag-copilot-ink:#166534;--ag-local:#B88A00;--ag-local-ink:#7A5A00;`;
+const AG_DARK = `--ag-claude:#F08A50;--ag-claude-ink:#F7B088;--ag-openai:#76ADFF;--ag-openai-ink:#A9CBFF;--ag-copilot:#4FCB86;--ag-copilot-ink:#86DFAA;--ag-gemini:#B794F6;--ag-gemini-ink:#D2BCFB;--ag-local:#F3D45E;--ag-local-ink:#F7E08F;`;
+const AG_LIGHT = `--ag-claude:#C2410C;--ag-claude-ink:#9A3412;--ag-openai:#2563EB;--ag-openai-ink:#1D4ED8;--ag-copilot:#15803D;--ag-copilot-ink:#166534;--ag-gemini:#7C3AED;--ag-gemini-ink:#6D28D9;--ag-local:#B88A00;--ag-local-ink:#7A5A00;`;
 const DARK = `--bg:#0B0D11;--bar:#0E1116;--surface:#13161C;--surface-2:#191D26;--border:#242934;--border-2:#323946;--border-3:#5A6272;--control:#5F6778;
   --text:#E6E8EC;--text-2:#C3C8D1;--muted:#A3A9B5;--link:#8DBBFF;--link-hover:#B9D5FF;
   --brand-blue:#8DBBFF;--brand-amber:#FDE68A;--brand-amber-ink:#FDE68A;--accent:#FDE68A;--on-accent:#1A1708;--glow-blue:rgba(42,95,208,.16);--glow-amber:rgba(184,137,42,.09);
@@ -309,7 +309,7 @@ select{background-color:var(--surface);color:var(--text)}
 .sw.local{background:var(--local)}.sw.cloud{background:var(--cloud)}
 .kdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}.kdot.local{background:var(--ag,var(--local))}.kdot.cloud{background:var(--cloud)}
 /* Agent colour code, shared by every page: a family class sets --ag (dot/fill) and --ag-ink (text). */
-.ag-claude{--ag:var(--ag-claude);--ag-ink:var(--ag-claude-ink)}.ag-openai{--ag:var(--ag-openai);--ag-ink:var(--ag-openai-ink)}.ag-copilot{--ag:var(--ag-copilot);--ag-ink:var(--ag-copilot-ink)}.ag-local{--ag:var(--ag-local);--ag-ink:var(--ag-local-ink)}
+.ag-claude{--ag:var(--ag-claude);--ag-ink:var(--ag-claude-ink)}.ag-openai{--ag:var(--ag-openai);--ag-ink:var(--ag-openai-ink)}.ag-copilot{--ag:var(--ag-copilot);--ag-ink:var(--ag-copilot-ink)}.ag-gemini{--ag:var(--ag-gemini);--ag-ink:var(--ag-gemini-ink)}.ag-local{--ag:var(--ag-local);--ag-ink:var(--ag-local-ink)}
 .agent{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 7px;border:1px solid color-mix(in srgb,var(--ag) 42%,transparent);border-radius:999px;background:color-mix(in srgb,var(--ag) 12%,transparent);color:var(--ag-ink);font-size:12.5px;font-weight:600;line-height:18px;white-space:nowrap;vertical-align:middle}
 .agent i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ag);box-shadow:0 0 0 2px color-mix(in srgb,var(--ag) 22%,transparent)}
 .ag-stack{display:inline-flex;align-items:center;vertical-align:middle}.ag-stack i{width:14px;height:14px;border-radius:50%;background:var(--ag);border:2px solid var(--surface);margin-left:-6px}.ag-stack i:first-child{margin-left:0}
@@ -406,7 +406,7 @@ button.vz-col[aria-pressed="true"]{background:color-mix(in srgb,var(--you) 20%,t
 .settings-check{display:flex!important;align-items:center;gap:9px;min-height:38px;cursor:pointer}.settings-check input{width:17px;height:17px;accent-color:var(--link)}
 .settings-help{margin:4px 0 8px;color:var(--muted);font-size:13px}.settings-help p{margin:8px 0 0;overflow-wrap:anywhere}.settings-help a{color:var(--link)}
 .settings-actions{position:sticky;bottom:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px -4px 0;padding:12px 16px;border-top:1px solid var(--border);background:var(--bg);box-shadow:0 -8px 16px -8px color-mix(in srgb,var(--text) 14%,transparent)}
-.settings-actions .field-note{margin:0;min-height:1.5em;color:var(--text)}.settings-actions .btn{flex:0 0 auto}
+.settings-actions .field-note{margin:0;min-height:1.5em;color:var(--text)}.settings-actions .msg-ok,.settings-actions .msg-bad{padding:6px 14px;border:1px solid var(--ok);border-radius:999px;background:var(--ok-bg);color:color-mix(in srgb,var(--ok) 65%,var(--text));font-size:14px;font-weight:600}.settings-actions .msg-bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}.settings-actions .msg-ok::before{content:'✓ '}.settings-actions .msg-bad::before{content:'! '}@media (prefers-reduced-motion:no-preference){.settings-actions .msg-ok,.settings-actions .msg-bad{animation:msg-pop .35s ease-out}}@keyframes msg-pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}.settings-actions .btn{flex:0 0 auto}
 #settings [hidden]{display:none!important}
 @media (max-width:800px){.settings-2col{grid-template-columns:minmax(0,1fr)}.settings-nav{top:58px}.settings-location{max-width:48%}}
 @media (max-width:480px){.settings-head{align-items:flex-start;flex-direction:column;gap:8px}.settings-location{max-width:100%}.settings-card{padding:15px}.settings-actions{align-items:flex-start;flex-direction:column}.settings-actions .btn{width:100%;justify-content:center}}
@@ -485,6 +485,8 @@ button.tile:focus-visible,.stat4:focus-visible{outline:2px solid var(--link);out
   .page-heading{flex-direction:column;align-items:flex-start;gap:12px}
   h1{font-size:25px}.page-hero h1{font-size:22px}.page-hero{padding:18px 16px}
   .lede{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+  .mini-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}.mini-scroll>*{min-width:640px}
+  #chart{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}#chart>*{min-width:calc(var(--n,1)*26px)}
   .strip .vz{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}.strip .vz>*{min-width:820px}
   .reel{width:34px;height:34px}.reel::before{border-width:2px}.tape{gap:8px}.tape-key{margin-left:0}
   .settings-nav{top:0}
@@ -515,9 +517,11 @@ tr:target td,tr.tape-hit td{background:color-mix(in srgb,var(--brand-amber) 14%,
 .lg-rel{background:var(--ok-bg);border:1px solid color-mix(in srgb,var(--ok) 40%,var(--border))}
 .lg-cloud{border:1px dashed var(--cloud)}
 /* Usage: every bar, model and project row is a button that filters the page */
-.mini-bars button{display:block;min-width:0;padding:0;border:0;border-radius:2px 2px 0 0;background:var(--border-2);cursor:pointer;transition:background-color .15s ease,opacity .15s ease}
-.mini-bars button:hover:not(:disabled){background:var(--text-2)}.mini-bars button.peak{background:var(--you)}
-.mini-bars button[aria-pressed="true"]{background:var(--brand-blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand-blue) 35%,transparent)}
+/* The button is the full-height column (a 24px+ target); the bar inside it carries the value. */
+.mini-bars button{display:flex;align-items:flex-end;min-width:0;height:100%;padding:0;border:0;background:none;cursor:pointer;transition:opacity .15s ease}
+.mini-bars button i{display:block;width:100%;border-radius:2px 2px 0 0;background:var(--border-2);transition:background-color .15s ease}
+.mini-bars button:hover:not(:disabled) i{background:var(--text-2)}.mini-bars button.peak i{background:var(--you)}
+.mini-bars button[aria-pressed="true"] i{background:var(--brand-blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand-blue) 35%,transparent)}
 .mini-bars button.dim{opacity:.35}.mini-bars button:disabled{cursor:default}
 .mini-bars button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .mini-axis small{display:block;color:var(--text-2);font-size:12px;font-variant-numeric:tabular-nums}

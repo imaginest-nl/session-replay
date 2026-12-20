@@ -83,7 +83,7 @@ export interface Turn {
   tool?: string;
 }
 
-export type SessionAgent = 'claude-code' | 'codex' | 'copilot';
+export type SessionAgent = 'claude-code' | 'codex' | 'copilot' | 'gemini';
 
 export interface SessionModel {
   id: string;
