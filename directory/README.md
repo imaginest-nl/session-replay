@@ -42,11 +42,11 @@ Claude Code only. Session transcripts are files on your computer, so chat and Co
 
 ## The full edition
 
-A separate full edition builds pages for every session by itself and adds search across all your projects, a calendar and usage totals. It is a program that runs on your computer, so it is not part of this listing. It is free and open source in the [Session Replay repository](https://github.com/nrajesh/session-replay). If it is already installed, this skill uses it.
+A separate full edition builds pages for every session by itself and adds search across all your projects, a calendar and usage totals. It is a program that runs on your computer, so it is not part of this listing. It is free and open source in the [Session Replay repository](https://github.com/imaginest-nl/session-replay). If it is already installed, this skill uses it.
 
 ## Feedback
 
-Found a bug or have an idea? Open an [issue](https://github.com/nrajesh/session-replay/issues).
+Found a bug or have an idea? Open an [issue](https://github.com/imaginest-nl/session-replay/issues).
 
 ## Licence
 
