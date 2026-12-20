@@ -4,7 +4,7 @@ import { join, dirname, basename, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { listSessionFiles, listProjectDirs } from './discover.ts';
 import { parseSession } from './parse.ts';
-import { resolveProject, commitsForSession, projectMilestones, projectNameFromDir, defaultRunner, type GitRunner, type Milestone } from './git.ts';
+import { resolveProject, findRepoByRemote, commitsForSession, projectMilestones, projectNameFromDir, defaultRunner, type GitRunner, type Milestone } from './git.ts';
 import { buildCheckpoints, attributeCommits } from './link.ts';
 import { summarizeUsage } from './usage.ts';
 import { redact } from './redact.ts';
@@ -65,7 +65,7 @@ export interface MemoryNote { file: string; name: string; description: string; t
 
 const MEMORY_MAX_FILES = 40;
 const MEMORY_MAX_CHARS = 4000;
-const RENDER_VERSION = 102;
+const RENDER_VERSION = 107;
 
 
 export function slugify(name: string): string {
@@ -118,6 +118,7 @@ export async function build(opts: BuildOptions): Promise<BuildReport> {
   const report: BuildReport = { processed: 0, skipped: 0, perProject: {}, emptyProjects: [], unreadable: [], emptySessions: 0, warnings: 0, githubWarnings: [], out };
   const sinceMs = opts.since ? Date.parse(opts.since) : undefined;
   const touchedProjects = new Set<string>();
+  const remoteCache = new Map<string, string | null>();
 
   const projectRoots = [opts.projectsRoot];
   const files: SourceFile[] = (await Promise.all(projectRoots.map(listSessionFiles))).flat()
@@ -155,6 +156,8 @@ export async function build(opts: BuildOptions): Promise<BuildReport> {
     // Sessions past the archive window are not kept, even when their transcript is still on disk.
     if (opts.archiveDays && Date.parse(model.end || model.start) < Date.now() - opts.archiveDays * 86_400_000) continue;
     let proj: Awaited<ReturnType<typeof resolveProject>> = await resolveProject(model.cwd, sf.projectDir, run);
+    // The session's folder may be gone (a removed worktree); a clone with the same remote still has its commits.
+    if (!proj.repoPath && model.cwd && model.repoRemote) proj.repoPath = await findRepoByRemote(model.repoRemote, model.cwd, run, remoteCache);
     if (opts.project && proj.projectName.toLowerCase() !== opts.project.toLowerCase()) continue;
     const lname = proj.projectName.toLowerCase();
     if (opts.include?.length && !opts.include.some((p) => p.toLowerCase() === lname)) continue;

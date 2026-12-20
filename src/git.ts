@@ -1,7 +1,7 @@
 // Read-only git access: repo resolution, commits made during a session, version milestones.
 import { execFile } from 'node:child_process';
-import { existsSync, realpathSync } from 'node:fs';
-import { basename, dirname } from 'node:path';
+import { existsSync, readdirSync, realpathSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import type { CommitRef } from './types.ts';
 
 export type GitRunner = (cwd: string, args: string[]) => Promise<string | null>;
@@ -135,4 +135,26 @@ export async function projectMilestones(repo: string, run: GitRunner): Promise<M
     if (v) last = v;
   }
   return out.sort((a, b) => a.at.localeCompare(b.at));
+}
+
+const normRemote = (u: string) => u.trim().toLowerCase().replace(/^git@([^:]+):/, 'https://$1/').replace(/^ssh:\/\/git@/, 'https://').replace(/\.git$/, '').replace(/\/$/, '');
+
+/** Finds a clone of `remote` next to `near` (e.g. ~/GitHub/<repo>) when the session's own folder, such as a removed worktree, is gone. */
+export async function findRepoByRemote(remote: string, near: string, run: GitRunner, cache = new Map<string, string | null>()): Promise<string | undefined> {
+  const want = normRemote(remote);
+  const parent = dirname(near);
+  const key = `${parent}\n${want}`;
+  if (!cache.has(key)) {
+    let found: string | null = null;
+    try {
+      for (const e of readdirSync(parent, { withFileTypes: true })) {
+        if (!e.isDirectory() || e.name.startsWith('.') || !existsSync(join(parent, e.name, '.git'))) continue;
+        const dir = join(parent, e.name);
+        const url = await run(dir, ['remote', 'get-url', 'origin']);
+        if (url && normRemote(url) === want) { found = dir; break; }
+      }
+    } catch { /* parent folder unreadable */ }
+    cache.set(key, found);
+  }
+  return cache.get(key) ?? undefined;
 }

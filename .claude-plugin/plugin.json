@@ -1,7 +1,7 @@
 {
   "name": "session-replay",
   "displayName": "Session Replay",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Private, searchable replays of your Claude Code sessions. Runs on your Mac; nothing leaves it.",
   "author": {
     "name": "Imaginest"

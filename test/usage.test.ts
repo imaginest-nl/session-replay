@@ -60,3 +60,14 @@ test('hosted agent model ids remain distinct and are not labelled local', () => 
 });
 
 
+
+test('token totals never count cache reads or writes, for any agent', async () => {
+  const { totalTokens, topModels } = await import('../src/usage.ts');
+  const cached = { model: 'claude-x', messages: 2, input: 100, output: 50, cacheRead: 9_000_000, cacheWrite: 500_000 };
+  const plain = { model: 'codex/y', messages: 2, input: 400, output: 100, cacheRead: 0, cacheWrite: 0 };
+  assert.equal(totalTokens(cached), 150);
+  const [a, b] = topModels([cached, plain]);
+  assert.equal(a.name, 'codex/y', 'ranked by new tokens, not by cached context');
+  assert.equal(Math.round(a.share * 100), 77);
+  assert.equal(b.input, 100);
+});

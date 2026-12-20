@@ -14,8 +14,10 @@ export type AgentFamily = 'claude' | 'openai' | 'copilot' | 'gemini' | 'local';
 export const modelFamily = (m: string): AgentFamily => /^copilot\//i.test(m) ? 'copilot' : /^codex\//i.test(m) ? 'openai' : /^gemini\//i.test(m) ? 'gemini' : isClaude(m) ? 'claude' : 'local';
 export const sessionFamily = (agent: string | undefined): AgentFamily => agent === 'codex' ? 'openai' : agent === 'copilot' ? 'copilot' : agent === 'gemini' ? 'gemini' : 'claude';
 export const FAMILY_LABEL: Record<AgentFamily, string> = { claude: 'Claude', openai: 'ChatGPT', copilot: 'Copilot', gemini: 'Gemini', local: 'Local model' };
+/** Prompt tokens including cached ones; only for cache-hit rates. Cached context is re-read on every call, so it is never part of a token headline. */
 export const totalIn = (u: ModelUse) => u.input + u.cacheRead + u.cacheWrite;
-export const totalTokens = (u: ModelUse) => totalIn(u) + u.output;
+/** What a model actually took in and gave out: new input plus output, cache reads and writes left out. Every token total shown uses this. */
+export const totalTokens = (u: ModelUse) => u.input + u.output;
 
 export function aggregate(events: UsageEvent[]): ModelUse[] {
   const by = new Map<string, ModelUse>();
@@ -65,7 +67,7 @@ export function summarizeUsage(s: SessionModel): void {
 
 export interface ModelShare { name: string; share: number; input: number; output: number; cost?: number; aiCredits?: number; premiumRequestCost?: number; count?: number }
 
-/** Top models by tokens, the rest folded into one "other" entry, each with its share of all tokens. */
+/** Top models by new tokens (cache left out), the rest folded into one "other" entry, each with its share of all tokens. */
 export function topModels(models: ModelUse[], n = 3): ModelShare[] {
   const total = models.reduce((a, u) => a + totalTokens(u), 0);
   if (!total) return [];
@@ -73,7 +75,7 @@ export function topModels(models: ModelUse[], n = 3): ModelShare[] {
   const cost = (us: ModelUse[]) => (us.some((u) => u.cost !== undefined) ? us.reduce((a, u) => a + (u.cost ?? 0), 0) : undefined);
   const one = (name: string, us: ModelUse[]): ModelShare => ({
     name, share: us.reduce((a, u) => a + totalTokens(u), 0) / total,
-    input: us.reduce((a, u) => a + totalIn(u), 0), output: us.reduce((a, u) => a + u.output, 0), cost: cost(us),
+    input: us.reduce((a, u) => a + u.input, 0), output: us.reduce((a, u) => a + u.output, 0), cost: cost(us),
     aiCredits: us.some((u) => u.aiCredits !== undefined) ? us.reduce((a, u) => a + (u.aiCredits ?? 0), 0) : undefined,
     premiumRequestCost: us.some((u) => u.premiumRequestCost !== undefined) ? us.reduce((a, u) => a + (u.premiumRequestCost ?? 0), 0) : undefined,
   });

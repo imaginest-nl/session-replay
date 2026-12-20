@@ -95,6 +95,8 @@ export interface SessionModel {
   projectName: string;
   repoPath?: string;
   cwd?: string;
+  /** Git remote the session's project used; lets a repo be found when its folder is gone. */
+  repoRemote?: string;
   branch?: string;
   title: string;
   firstPrompt?: string;

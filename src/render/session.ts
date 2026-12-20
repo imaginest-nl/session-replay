@@ -11,7 +11,7 @@ import { fmtDate, fmtDateTime, fmtTime, shortTitle } from './format.ts';
 import { tapeHtml } from './tape.ts';
 import { peekAttr } from './peek.ts';
 import { fmtTok, modelBar, modelLabel } from './models.ts';
-import { totalIn, sessionFamily } from '../usage.ts';
+import { totalTokens, sessionFamily } from '../usage.ts';
 import { agentChip } from './brand.ts';
 import { RISKY_LABEL } from '../risky.ts';
 
@@ -93,7 +93,7 @@ function detail(s: SessionModel, c: Checkpoint, i: number, ctx: SessionCtx): str
   const mini = [
     last ? `<div class="tile"><span class="tile-label">Tests</span><span class="tile-value"><b>${n(last.total)}</b><span class="pct ${pctClass(last.total ? (last.passed / last.total) * 100 : 0)}">${last.total ? Math.round((last.passed / last.total) * 100) : 0}%</span></span></div>` : '',
     commit ? `<div class="tile"><span class="tile-label">Files</span><span class="tile-value"><b>${commit.files.length}</b>${plusMinus(commit.added, commit.removed)}</span></div>` : '',
-    c.models?.length ? `<div class="tile"><span class="tile-label">${c.models.length > 1 ? 'Models' : 'Model'}</span><span class="tile-value"><b>${esc(modelLabel(c.models))}</b></span><span class="muted" style="font-size:12px">${fmtTok(c.models.reduce((a, u) => a + totalIn(u), 0))} in · ${fmtTok(c.models.reduce((a, u) => a + u.output, 0))} out</span>${c.models.length > 1 ? modelBar(c.models) : ''}</div>` : '',
+    c.models?.length ? `<div class="tile"><span class="tile-label">${c.models.length > 1 ? 'Models' : 'Model'}</span><span class="tile-value"><b>${esc(modelLabel(c.models))}</b></span><span class="muted" style="font-size:12px">${fmtTok(c.models.reduce((a, u) => a + u.input, 0))} in · ${fmtTok(c.models.reduce((a, u) => a + u.output, 0))} out</span>${c.models.length > 1 ? modelBar(c.models) : ''}</div>` : '',
     commit ? `<div class="tile"><span class="tile-label">Linked by</span><span class="tile-value">${commit.via.map((v) => (v === 'window' ? 'time and activity' : 'commit output')).join(' + ')}</span></div>` : '',
   ].join('');
   const files = commit?.files.length
@@ -254,8 +254,12 @@ export function renderSession(s: SessionModel, ctx: SessionCtx): string {
   const usageRequests = s.providerUsage?.premiumRequestCost;
   const extraCheckpointCount = s.checkpoints.filter((c) => !c.commit || !s.commits.some((commit) => commit.hash === c.commit!.hash)).length;
 
+  // Agents that record tokens but no price (Codex, Gemini, Antigravity) show tokens in the cost tile instead. Cache is never counted.
+  const unpriced = s.costUSD === undefined && usageCredits === undefined;
+  const geminiTokens = unpriced && s.models?.length ? s.models.reduce((a, m) => a + totalTokens(m), 0) : 0;
+  const geminiCached = s.models ? s.models.reduce((a, m) => a + m.cacheRead + m.cacheWrite, 0) : 0;
   const tiles = [
-    tile('code', s.agent === 'codex' && s.linesAdded !== undefined && !s.commits.length ? 'Patch edits' : 'Code changed', s.commits.length
+    tile('code', (s.agent === 'codex' || s.agent === 'gemini') && s.linesAdded !== undefined && !s.commits.length ? (s.agent === 'codex' ? 'Patch edits' : 'Code edits') : 'Code changed', s.commits.length
       ? `<span class="big">${files.size}</span><span class="muted">files</span>${plusMinus(added, removed)}`
       : s.linesAdded !== undefined ? `<span class="big">${editedFileCount || '—'}</span><span class="muted">${editedFileCount === 1 ? 'file' : 'files'}</span>${plusMinus(s.linesAdded, s.linesRemoved ?? 0)}` : '<span class="muted">unknown</span>', ctx),
     tile('tests', 'Tests', last
@@ -263,7 +267,7 @@ export function renderSession(s: SessionModel, ctx: SessionCtx): string {
       : '<span class="muted">unknown</span>', ctx, last && pct !== undefined && pct >= 98 ? 'good' : ''),
     tile('decisions', 'Your decisions', `<span class="chip you" title="Questions the AI agent asked that you answered">${youDecisions} asked by AI agent</span><span class="chip said" title="Read from your messages, best-effort">${agentDecisions} from your messages</span>`, ctx),
     tile('commits', 'Commits', `<span class="big">${s.commits.length}</span><span class="muted">· ${esc(prLabel)}</span>${extraCheckpointCount ? `<span class="muted">+ ${extraCheckpointCount} standalone checkpoint${extraCheckpointCount === 1 ? '' : 's'}</span>` : ''}`, ctx),
-    tile('cost', usageCredits !== undefined ? 'AI credits' : 'Cost', `<span class="big">${usageCredits !== undefined ? usageCredits.toFixed(2) : s.costUSD !== undefined ? '$' + s.costUSD.toFixed(2) : '—'}</span><span class="muted">${usageCredits !== undefined ? 'credits used' : `${s.userPromptCount} prompts`}</span>${usageRequests !== undefined ? `<span class="muted">${usageRequests} weighted requests</span>` : ''}`, ctx, '', s.models?.length ? `${modelBar(s.models)}<span class="muted" style="font-size:12px">${esc(modelLabel(s.models))}</span>` : ''),
+    tile('cost', usageCredits !== undefined ? 'AI credits' : 'Cost', `<span class="big">${usageCredits !== undefined ? usageCredits.toFixed(2) : s.costUSD !== undefined ? '$' + s.costUSD.toFixed(2) : geminiTokens ? fmtTok(geminiTokens) : '—'}</span><span class="muted"${geminiTokens ? ` title="${esc(`New input and output. Not counted: ${fmtTok(geminiCached)} cached tokens re-read on each call.`)}"` : ''}>${usageCredits !== undefined ? 'credits used' : `${geminiTokens ? 'tokens · ' : ''}${s.userPromptCount} prompts`}</span>${usageRequests !== undefined ? `<span class="muted">${usageRequests} weighted requests</span>` : ''}`, ctx, '', s.models?.length ? `${modelBar(s.models)}<span class="muted" style="font-size:12px">${esc(modelLabel(s.models))}</span>` : ''),
   ].join('');
 
   const riskIn = risksPerCheckpoint(s);

@@ -225,6 +225,7 @@ td .sub{margin-top:4px;color:var(--muted);font-size:13px;line-height:1.6}
 .project-card-stats>span{display:flex;flex-direction:column;gap:3px;min-width:0}
 .project-card-stats strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums}
 .project-card-stats small{color:var(--muted);font-size:12px}
+.project-card-agent{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 0 0;color:var(--text-2);font-size:13px;font-variant-numeric:tabular-nums}
 .project-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
 .project-health{display:inline-flex;align-items:center;color:var(--muted);font-size:12px}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 12px}

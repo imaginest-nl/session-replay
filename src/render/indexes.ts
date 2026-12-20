@@ -1,8 +1,8 @@
 // Index pages (v2 design): All sessions (Ask bar, date jump, activity strip, day view, table),
 // Projects list, Project page (what shipped, month by month), Usage (Pro).
-import { modelLabel } from './models.ts';
-import { shortModel, totalIn, topModels, modelFamily, sessionFamily, type AgentFamily } from '../usage.ts';
-import { agentStack } from './brand.ts';
+import { modelLabel, fmtTok } from './models.ts';
+import { shortModel, totalIn, totalTokens, topModels, modelFamily, sessionFamily, type AgentFamily } from '../usage.ts';
+import { agentStack, agentChip } from './brand.ts';
 import type { SessionSummary } from '../types.ts';
 import type { ProjectPage, SiteInfo } from './index.ts';
 import type { CloudSession } from '../types.ts';
@@ -232,7 +232,7 @@ export function usageData(
     const added = s.commits.reduce((a, c) => a + c.added, 0);
     const removed = s.commits.reduce((a, c) => a + c.removed, 0);
     sessions.push({ id: s.id, title: s.title, project: p.name, href: `${p.slug}/${s.id}.html`, day: dayKey(s.start), mins, cost: s.costUSD ?? 0, commits: s.commits.length, added, removed, parts: activityParts(s.activity ?? []),
-      models: (s.models ?? []).map((u) => { families[shortModel(u.model)] ??= modelFamily(u.model); return [shortModel(u.model), totalIn(u), u.output, u.cost ?? null] as [string, number, number, number | null]; }),
+      models: (s.models ?? []).map((u) => { families[shortModel(u.model)] ??= modelFamily(u.model); return [shortModel(u.model), u.input, u.output, u.cost ?? null] as [string, number, number, number | null]; }),
       cm: commitsByModel(s),
       // For the Pro tabs: agent family, checkpoints (and how many carry your decisions), latest tests,
       // merged PRs with hours from session start to merge, and cache-read vs total input tokens.
@@ -613,6 +613,19 @@ ${controls(null, !!site.pro)}`;
     crumbs: [{ label: 'Projects', href: '../projects.html' }, { label: p.name }], body, data, script: clientBundle(!!site.pro) + INDEX_JS });
 }
 
+/** Gemini CLI and Antigravity totals for one project's card; empty when the project has none. */
+function geminiTotals(p: ProjectPage): string {
+  const g = p.sessions.filter((s) => s.agent === 'gemini');
+  if (!g.length) return '';
+  const name = g.every((s) => s.entrypoint === 'Antigravity') ? 'Antigravity' : 'Gemini';
+  const tokens = g.reduce((a, s) => a + (s.models ?? []).reduce((b, m) => b + totalTokens(m), 0), 0);
+  const cached = g.reduce((a, s) => a + (s.models ?? []).reduce((b, m) => b + m.cacheRead + m.cacheWrite, 0), 0);
+  const added = g.reduce((a, s) => a + (s.linesAdded ?? 0), 0);
+  const removed = g.reduce((a, s) => a + (s.linesRemoved ?? 0), 0);
+  const facts = [`${g.length} session${g.length === 1 ? '' : 's'}`, tokens ? `<span title="${esc(`New input and output. Not counted: ${fmtTok(cached)} cached tokens re-read on each call.`)}">${fmtTok(tokens)} tokens</span>` : '', added || removed ? `<span class="plus">+${added.toLocaleString('en')}</span> <span class="minus">−${removed.toLocaleString('en')}</span>` : ''].filter(Boolean);
+  return `<span class="project-card-agent">${agentChip('gemini', name)}${facts.map((f) => `<span>${f}</span>`).join('')}</span>`;
+}
+
 export function renderProjectsPage(projects: ProjectPage[], site: SiteInfo): string {
   const labels = projectLabels(projects);
   const cards = projects.map((p) => {
@@ -626,6 +639,7 @@ export function renderProjectsPage(projects: ProjectPage[], site: SiteInfo): str
     return `<a class="project-card" href="${esc(p.slug)}/index.html" data-project-card data-project-name="${esc((labels.get(p.slug) ?? p.name).toLowerCase())}">
   <span class="project-card-top"><span class="project-glyph" aria-hidden="true">${esc(p.name.slice(0, 1).toUpperCase())}</span><span class="project-card-heading"><strong>${esc(labels.get(p.slug) ?? p.name)}</strong><span class="muted">${esc(updated)}</span></span><span class="project-arrow" aria-hidden="true">↗</span></span>
   <span class="project-card-stats"><span><strong>${p.sessions.length}</strong><small>sessions</small></span><span><strong>${esc(fmtMinutes(active))}</strong><small>active</small></span><span><strong>${commits}</strong><small>commits</small></span></span>
+  ${geminiTotals(p)}
   <span class="project-card-foot"><span class="project-health"><span class="dot ${pct === null ? 'none' : pctClass(pct)}"></span>${esc(testSummary)}</span><span class="project-agents">${p.cloud?.length && site.pro ? `<span class="chip cloud">${p.cloud.length} cloud</span>` : ''}${agentStack(families([p]))}</span></span>
 </a>`;
   }).join('');

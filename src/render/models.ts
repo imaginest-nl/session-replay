@@ -2,7 +2,7 @@
 import type { ModelUse } from '../types.ts';
 import { esc } from './html.ts';
 import { agentChip } from './brand.ts';
-import { shortModel, topModels, modelFamily, totalIn, type AgentFamily } from '../usage.ts';
+import { shortModel, topModels, modelFamily, type AgentFamily } from '../usage.ts';
 
 export function fmtTok(n: number): string {
   if (n < 1000) return String(Math.round(n));
@@ -50,7 +50,7 @@ export function modelTable(models: ModelUse[] | undefined): string {
   const rows = all.map((m, i) => {
     const u = list.find((x) => x.model === m.name)!;
     const family = modelFamily(m.name);
-    return `<tr><td><span class="sw" style="background:${colors[i]}"></span>${esc(shortModel(m.name))} ${agentChip(family, SOURCE_LABEL[family])}</td><td class="num">${fmtPct(m.share)}</td><td class="num">${fmtTok(totalIn(u))}</td><td class="num">${fmtTok(u.output)}</td>${hasCredits ? `<td class="num">${m.aiCredits !== undefined ? fmtCredits(m.aiCredits) : '—'}</td>` : ''}${hasPremiumRequests ? `<td class="num">${m.premiumRequestCost !== undefined ? fmtCredits(m.premiumRequestCost) : '—'}</td>` : ''}<td class="num">${m.cost !== undefined ? fmtCost(m.cost) : '—'}</td></tr>`;
+    return `<tr><td><span class="sw" style="background:${colors[i]}"></span>${esc(shortModel(m.name))} ${agentChip(family, SOURCE_LABEL[family])}</td><td class="num">${fmtPct(m.share)}</td><td class="num">${fmtTok(u.input)}</td><td class="num">${fmtTok(u.output)}</td>${hasCredits ? `<td class="num">${m.aiCredits !== undefined ? fmtCredits(m.aiCredits) : '—'}</td>` : ''}${hasPremiumRequests ? `<td class="num">${m.premiumRequestCost !== undefined ? fmtCredits(m.premiumRequestCost) : '—'}</td>` : ''}<td class="num">${m.cost !== undefined ? fmtCost(m.cost) : '—'}</td></tr>`;
   });
   return `<table><thead><tr><th>Model</th><th class="num">Share</th><th class="num">Tokens in</th><th class="num">Tokens out</th>${hasCredits ? '<th class="num">AI credits</th>' : ''}${hasPremiumRequests ? '<th class="num">Weighted requests</th>' : ''}<th class="num">USD estimate</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }

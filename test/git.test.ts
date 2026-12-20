@@ -93,3 +93,14 @@ test('milestones: tags, merged PRs and package.json version bumps', async () => 
   const ms = await projectMilestones(R, run);
   assert.deepEqual(ms.map((m) => `${m.kind}:${m.label}`), ['tag:v1.0.0', 'version:1.0.0', 'pr:PR #5', 'version:1.1.0', 'pr:PR #7']);
 });
+
+test('findRepoByRemote finds a sibling clone with the same remote, however the URL is written', async () => {
+  const { findRepoByRemote } = await import('../src/git.ts');
+  const { mkdirSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const root = tempDir();
+  for (const d of ['other', 'demo']) mkdirSync(join(root, d, '.git'), { recursive: true });
+  const run = async (cwd: string) => cwd.endsWith('demo') ? 'git@github.com:Me/Demo.git\n' : 'https://github.com/me/other.git\n';
+  assert.equal(await findRepoByRemote('https://github.com/me/demo.git', join(root, 'demo-036'), run), join(root, 'demo'));
+  assert.equal(await findRepoByRemote('https://github.com/me/none.git', join(root, 'demo-036'), run), undefined);
+});

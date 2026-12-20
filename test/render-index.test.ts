@@ -260,3 +260,19 @@ test('the free chart carries its numbers for the PDF, hidden on screen', () => {
   assert.match(free, /<div class="print-data"><h3>Data<\/h3><table><thead><tr><th>Month<\/th><th>Active hours<\/th><th>Sessions<\/th><th>Commits<\/th>/);
   assert.match(free, /\.print-data\{display:none\}/);
 });
+
+test('projects page: a card with Antigravity sessions shows their sessions, tokens and edited lines', () => {
+  const agy = summary('g1', 'agy', '2026-05-01T10:00:00.000Z', {
+    agent: 'gemini', entrypoint: 'Antigravity', linesAdded: 1200, linesRemoved: 30,
+    models: [{ model: 'gemini/Gemini 4 Test', messages: 2, input: 1000, output: 500, cacheRead: 2_000_000, cacheWrite: 0 }],
+  });
+  const p: ProjectPage = { name: 'agy', slug: 'agy', sessions: [agy], milestones: [] };
+  const html = renderProjectsPage([p, other], site(true));
+  const card = html.split('data-project-card').find((c) => c.includes('data-project-name="agy"'))!;
+  assert.match(card, /ag-gemini[^>]*><i aria-hidden="true"><\/i>Antigravity/);
+  assert.match(card, /1 session/);
+  assert.match(card, />1\.5k tokens</);
+  assert.match(card, /Not counted: 2\.0M cached/);
+  assert.match(card, /\+1,200/);
+  assert.ok(!html.split('data-project-card').find((c) => c.includes('data-project-name="other"'))!.includes('project-card-agent'), 'no row for projects without Gemini sessions');
+});
